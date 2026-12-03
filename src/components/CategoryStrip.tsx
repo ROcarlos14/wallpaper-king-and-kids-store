@@ -189,20 +189,20 @@ export function CategoryStrip({
         })}
       </div>
 
-      {/* Primary Section Tabs (with Custom Box Builder tab) + Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+      {/* Primary Section Tabs (Single-line swipeable on mobile, wrapped on desktop) + Sort */}
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 pt-0.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <div
             role="tablist"
             aria-label="Storefront sections"
-            className="inline-flex flex-wrap rounded-xl bg-[#F2F1F0] p-1 gap-0.5"
+            className="flex w-full md:w-auto overflow-x-auto no-scrollbar rounded-xl bg-[#F2F1F0] p-1 gap-0.5"
           >
             {(
               [
                 { id: "all", label: `All (${totalCount})` },
                 { id: "accessory", label: `Baby, Bikes & Gear (${accessoryCount})` },
                 { id: "wallpaper", label: `Wallpapers & Turf (${wallpaperCount})` },
-                { id: "custom_box", label: "Custom Box Builder (−15%)" },
+                { id: "custom_box", label: "Custom Box (−15%)" },
               ] as const
             ).map((tab) => {
               const active = kindFilter === tab.id;
@@ -225,7 +225,7 @@ export function CategoryStrip({
                       onCategoryChange("all");
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-[13px] font-medium transition-all duration-200 cursor-pointer ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] sm:text-[13px] font-medium transition-all duration-200 cursor-pointer ${
                     active
                       ? "bg-white text-[#000000] shadow-2xs"
                       : "text-[#595959] hover:text-[#000000]"
@@ -266,7 +266,7 @@ export function CategoryStrip({
             <button
               type="button"
               onClick={onOpenRollCalc}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF7FF] hover:bg-[#00AAFF]/15 px-3 py-1.5 text-[13px] font-medium text-[#006BB3] transition cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#EAF7FF] hover:bg-[#00AAFF]/15 px-3 py-1.5 text-[13px] font-medium text-[#006BB3] transition cursor-pointer"
             >
               <Calculator className="h-3.5 w-3.5" />
               <span>Roll Calculator</span>
@@ -275,20 +275,22 @@ export function CategoryStrip({
         </div>
 
         {kindFilter !== "custom_box" && (
-          <div className="flex items-center gap-2.5">
-            <span className="text-[13px] font-normal text-[#757575] tabular-nums">
-              {resultCount} of {totalCount} items
-            </span>
+          <div className="flex w-full md:w-auto items-center justify-between md:justify-end gap-2.5">
+            <div className="flex items-center gap-2">
+              <span className="text-[12.5px] sm:text-[13px] font-normal text-[#757575] tabular-nums">
+                {resultCount} of {totalCount} items
+              </span>
 
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={onResetFilters}
-                className="text-[13px] font-medium text-[#009CF0] hover:text-[#006BB3] cursor-pointer"
-              >
-                Reset
-              </button>
-            )}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="text-[12.5px] sm:text-[13px] font-medium text-[#009CF0] hover:text-[#006BB3] cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
 
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#F2F1F0] px-2.5 py-1.5">
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#595959]" />
@@ -296,7 +298,7 @@ export function CategoryStrip({
                 aria-label="Sort listings"
                 value={sortBy}
                 onChange={(e) => onSortChange(e.target.value as typeof sortBy)}
-                className="bg-transparent text-[13px] font-medium text-[#000000] focus:outline-none cursor-pointer"
+                className="bg-transparent text-[12.5px] sm:text-[13px] font-medium text-[#000000] focus:outline-none cursor-pointer"
               >
                 <option value="featured">Recommended</option>
                 <option value="price_asc">Lowest UGX Price</option>

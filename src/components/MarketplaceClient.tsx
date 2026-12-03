@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, MapPin, Phone, Sparkles, X } from "lucide-react";
+import { Calculator, ChevronDown, ChevronRight, MapPin, Phone, Sparkles, X } from "lucide-react";
 import {
   CartItem,
   CategoryRecord,
@@ -509,6 +509,35 @@ export function MarketplaceClient({
         }
         onResetAll={resetAllFilters}
       />
+
+      {/* Slim Non-Sticky Mobile Location & Roll Calculator Bar (scrolls naturally out of the way) */}
+      <div className="md:hidden border-b border-[#F1F5F9] bg-[#F8FAFC]/85 px-3.5 py-2">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setZoneModalOpen(true)}
+            className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-left text-[#475569] hover:text-[#0F172A] cursor-pointer"
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" />
+            <span className="truncate">
+              Deliver to{" "}
+              <strong className="font-semibold text-[#0F172A]">
+                {selectedZone?.name ?? "French Plaza & Kampala Central"}
+              </strong>
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#64748B]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={openRollCalcModal}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EAF7FF] px-2.5 py-1 text-[11px] font-semibold text-[#0284C7] active:scale-95 transition cursor-pointer"
+          >
+            <Calculator className="h-3 w-3 shrink-0" />
+            <span>Roll Calc</span>
+          </button>
+        </div>
+      </div>
 
       <main
         id="catalog-feed"

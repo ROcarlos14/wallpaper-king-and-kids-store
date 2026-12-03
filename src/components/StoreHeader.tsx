@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
-  Calculator,
   ChevronDown,
   Gift,
   Heart,
@@ -120,10 +119,6 @@ export function StoreHeader({
   };
 
   const zoneName = activeZone?.name ?? "French Plaza & Kampala Central";
-  const mobileZoneLabel = zoneName
-    .split("&")[0]
-    .replace(/\s*\([^)]*\)\s*/g, "")
-    .trim();
 
   return (
     <header
@@ -397,10 +392,10 @@ export function StoreHeader({
           </button>
         </div>
 
-        {/* Mobile 2-Row Compact Header */}
-        <div className="md:hidden relative px-3 py-2.5 space-y-2">
-          {/* Row 1: Compact Logo + Location Pill + Roll Calc & Track Order */}
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+        {/* Mobile 2-Row Airy Header */}
+        <div className="md:hidden relative px-3.5 py-2.5 space-y-2.5">
+          {/* Row 1: Brand Logo on Left + Track Order & Sign-In Pill on Right */}
+          <div className="flex items-center justify-between gap-3 min-w-0">
             <button
               type="button"
               onClick={handleLogoReset}
@@ -410,34 +405,7 @@ export function StoreHeader({
               <AvitoLogo compact />
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                closeAllMenus();
-                onOpenZoneModal();
-              }}
-              aria-label={`Delivery zone: ${zoneName}`}
-              className="flex min-w-0 flex-1 max-w-[175px] items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-2.5 py-1.5 text-left text-xs font-medium text-[#0F172A] transition-colors cursor-pointer"
-            >
-              <Navigation
-                className="h-3 w-3 shrink-0 fill-[#0284C7] text-[#0284C7]"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate">{mobileZoneLabel}</span>
-            </button>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  closeAllMenus();
-                  onOpenRollCalc();
-                }}
-                aria-label="Wallpaper Roll Calculator"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F0F9FF] text-[#0284C7] hover:bg-[#E0F2FE] transition cursor-pointer"
-              >
-                <Calculator className="h-3.5 w-3.5" />
-              </button>
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -445,33 +413,53 @@ export function StoreHeader({
                   onOpenTracker();
                 }}
                 aria-label="Track Order"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0] transition cursor-pointer"
+                title="Track Order"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:bg-[#F1F5F9] active:scale-95 transition cursor-pointer"
               >
                 <Package className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  closeAllMenus();
-                  if (currentUser) {
-                    onOpenAccount();
-                  } else {
+
+              {currentUser ? (
+                <div className="flex items-center gap-1.5">
+                  {currentUser.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-[#EAF7FF] px-2.5 text-[11px] font-bold text-[#0284C7] transition-colors"
+                    >
+                      <Settings className="h-3 w-3" />
+                      <span>Admin</span>
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAllMenus();
+                      onOpenAccount();
+                    }}
+                    aria-label={`Account: ${currentUser.name}`}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] pl-1 pr-2.5 text-xs font-semibold text-[#0F172A] active:scale-95 transition cursor-pointer"
+                  >
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F172A] text-[10px] font-bold text-white">
+                      {currentUser.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="max-w-[76px] truncate">
+                      {currentUser.name.split(" ")[0]}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeAllMenus();
                     onOpenAuth();
-                  }
-                }}
-                aria-label={currentUser ? `Account: ${currentUser.name}` : "Sign in or Register"}
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition cursor-pointer ${
-                  currentUser
-                    ? "bg-[#0F172A] text-white"
-                    : "bg-[#EAF7FF] text-[#0284C7] hover:bg-[#D8F0FF]"
-                }`}
-              >
-                {currentUser ? (
-                  currentUser.name.charAt(0).toUpperCase()
-                ) : (
-                  <User className="h-3.5 w-3.5" />
-                )}
-              </button>
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#00AAFF] hover:bg-[#0099F7] active:scale-95 px-3.5 text-xs font-semibold text-white shadow-2xs transition cursor-pointer"
+                >
+                  <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Sign in</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -480,18 +468,18 @@ export function StoreHeader({
             onSubmit={handleFormSubmit}
             className="flex w-full h-10 items-center rounded-full bg-[#00AAFF] p-[2px] transition-shadow duration-200 focus-within:shadow-[0_0_0_3px_rgba(0,170,255,0.16)]"
           >
-            <div className="flex h-full flex-1 min-w-0 items-center rounded-full bg-white pl-3 pr-1.5">
+            <div className="flex h-full flex-1 min-w-0 items-center rounded-full bg-white pl-3.5 pr-1.5">
               <Search
-                className="h-3.5 w-3.5 shrink-0 text-[#757575]"
+                className="h-4 w-4 shrink-0 text-[#757575]"
                 aria-hidden="true"
               />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search wallpapers, bicycles & baby gear..."
+                placeholder="Search wallpapers, bikes, baby gear..."
                 aria-label="Search listings"
-                className="h-full flex-1 min-w-0 bg-transparent px-2 text-[13px] text-[#000000] placeholder:text-[#757575] focus:outline-none"
+                className="h-full flex-1 min-w-0 bg-transparent px-2.5 text-[16px] sm:text-[14px] text-[#000000] placeholder:text-[13px] placeholder:text-[#757575] focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -506,7 +494,7 @@ export function StoreHeader({
             </div>
             <button
               type="submit"
-              className="h-full shrink-0 rounded-r-full bg-[#00AAFF] hover:bg-[#0099F7] px-4 text-xs font-semibold text-white transition-colors cursor-pointer"
+              className="h-full shrink-0 rounded-r-full bg-[#00AAFF] hover:bg-[#0099F7] px-4 text-[13px] font-semibold text-white transition-colors cursor-pointer"
             >
               Search
             </button>
