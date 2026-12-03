@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.next-verify/
+.vercel/
+.postgres-data/
+.store-data/
+.image-cache/
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+public/uploads/compressed/
