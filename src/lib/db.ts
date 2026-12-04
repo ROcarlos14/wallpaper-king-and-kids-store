@@ -526,11 +526,21 @@ async function createExecutor(): Promise<SqlExecutor> {
   if (databaseUrl) {
     const pool = new Pool({
       connectionString: databaseUrl,
-      max: 10,
+      max: 3,
+      connectionTimeoutMillis: 7000,
+      idleTimeoutMillis: 15000,
+      query_timeout: 10000,
+      keepAlive: true,
+      allowExitOnIdle: true,
       ssl:
         databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1")
           ? false
           : { rejectUnauthorized: false },
+    });
+
+    // Prevent idle socket disconnects (e.g. Supavisor overnight pool shutdown) from crashing warm functions
+    pool.on("error", (err) => {
+      console.warn("Idle PostgreSQL pool client error (auto-recovering):", err.message);
     });
 
     executor = {
@@ -574,11 +584,27 @@ async function createExecutor(): Promise<SqlExecutor> {
     };
   }
 
-  const schemaPath = path.join(process.cwd(), "src", "lib", "schema.sql");
-  const schemaSql = fs.readFileSync(schemaPath, "utf-8");
-  await executor.execMulti(schemaSql);
+  let alreadyInitialized = false;
+  if (!executor.isEmbedded) {
+    try {
+      const metaCheck = await executor.query(
+        "SELECT value FROM app_meta WHERE key = 'catalog_seed_version' LIMIT 1"
+      );
+      if (metaCheck.rows[0]?.value === CATALOG_SEED_VERSION) {
+        alreadyInitialized = true;
+      }
+    } catch {
+      alreadyInitialized = false;
+    }
+  }
 
-  await seedCatalogIfNeeded(executor);
+  if (!alreadyInitialized) {
+    const schemaPath = path.join(process.cwd(), "src", "lib", "schema.sql");
+    const schemaSql = fs.readFileSync(schemaPath, "utf-8");
+    await executor.execMulti(schemaSql);
+
+    await seedCatalogIfNeeded(executor);
+  }
   global.__kidovitoSeededVersion = CATALOG_SEED_VERSION;
 
   if (executor.isEmbedded) {
